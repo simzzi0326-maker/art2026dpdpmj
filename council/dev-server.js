@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PORT || 3000);
-process.env.ADMIN_PASSWORD ||= '5303';
+process.env.ADMIN_ID ||= 'teacher'; // 내 컴퓨터 시험용 (실제 값은 Vercel 환경변수)
+process.env.ADMIN_PASSWORD ||= 'test1234';
 
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://localhost');
