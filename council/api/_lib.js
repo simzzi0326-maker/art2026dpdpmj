@@ -2,7 +2,7 @@
 import crypto from 'node:crypto';
 import { put, get, del, list } from '@vercel/blob';
 
-export const SECTIONS = ['theme', 'leaders', 'recruit', 'officers', 'plans', 'council', 'soccer', 'qr'];
+export const SECTIONS = ['theme', 'banner', 'leaders', 'recruit', 'officers', 'plans', 'council', 'soccer', 'score', 'album', 'qr'];
 
 // 저장소 환경변수가 없으면(내 컴퓨터에서 시험할 때) 메모리에 잠시 저장한다.
 function memoryStore() {
@@ -71,8 +71,9 @@ const SECRET = process.env.SESSION_SECRET || process.env.ADMIN_PASSWORD || 'loca
 const COOKIE = 'sc27adm';
 const HOURS = 12;
 
-function sign(exp) {
-  return exp + '.' + crypto.createHmac('sha256', SECRET).update(String(exp)).digest('base64url');
+// 쿠키 = 만료시각.역할.서명  (역할: teacher = 선생님 전체 권한, student = 학생 관리자)
+function sign(exp, role) {
+  return `${exp}.${role}.` + crypto.createHmac('sha256', SECRET).update(`${exp}.${role}`).digest('base64url');
 }
 function cookies(req) {
   return Object.fromEntries((req.headers.cookie || '').split(';').map((c) => c.trim().split('=')).filter((p) => p[0]).map(([k, ...v]) => [k, decodeURIComponent(v.join('='))]));
@@ -81,20 +82,33 @@ function secure(req) {
   const host = String(req.headers.host || '');
   return !(host.startsWith('localhost') || host.startsWith('127.0.0.1'));
 }
-export function isAdmin(req) {
+export function adminRole(req) {
   const c = cookies(req)[COOKIE];
-  if (!c) return false;
-  const exp = Number(c.split('.')[0]);
-  if (!exp || exp < Date.now()) return false;
-  const good = sign(exp);
-  return c.length === good.length && crypto.timingSafeEqual(Buffer.from(c), Buffer.from(good));
+  if (!c) return null;
+  const [exp, role] = c.split('.');
+  if (!Number(exp) || Number(exp) < Date.now() || !['teacher', 'student'].includes(role)) return null;
+  const good = sign(exp, role);
+  return c.length === good.length && crypto.timingSafeEqual(Buffer.from(c), Buffer.from(good)) ? role : null;
 }
-export function setAdminCookie(req, res) {
+export const isAdmin = (req) => !!adminRole(req);
+export const isTeacher = (req) => adminRole(req) === 'teacher';
+// 학생 관리자가 고칠 수 없는 항목 (선생님만)
+export const TEACHER_ONLY = ['leaders', 'recruit', 'officers', 'qr'];
+export function setAdminCookie(req, res, role) {
   const exp = Date.now() + HOURS * 3600 * 1000;
-  res.setHeader('Set-Cookie', `${COOKIE}=${encodeURIComponent(sign(exp))}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${HOURS * 3600}${secure(req) ? '; Secure' : ''}`);
+  res.setHeader('Set-Cookie', `${COOKIE}=${encodeURIComponent(sign(exp, role))}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${HOURS * 3600}${secure(req) ? '; Secure' : ''}`);
 }
 export function clearAdminCookie(req, res) {
   res.setHeader('Set-Cookie', `${COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${secure(req) ? '; Secure' : ''}`);
+}
+export function hashPassword(pw, salt = crypto.randomBytes(16).toString('base64url')) {
+  return { salt, hash: crypto.scryptSync(String(pw), salt, 32).toString('base64url') };
+}
+export function checkHashed(pw, rec) {
+  if (!rec || !rec.salt || !rec.hash) return false;
+  const h = crypto.scryptSync(String(pw), rec.salt, 32);
+  const want = Buffer.from(rec.hash, 'base64url');
+  return h.length === want.length && crypto.timingSafeEqual(h, want);
 }
 export function samePassword(a, b) {
   const x = crypto.createHash('sha256').update(String(a)).digest();
