@@ -397,10 +397,19 @@ const ui={tab:'leaders',admin:false,sub:'list',soc:'bracket',f:{dept:'',st:'',q:
 let APPS={},REV={},MYAPP=null,status='',needRender=false;
 const pend={},timers={};
 function setStatus(s,err){status=s;const el=$('#st');if(el){el.textContent=s;el.className='status'+(err?' err':'')}}
+const busy={},again={},lastLocal={};
 function save(key,now){
  try{localStorage.setItem('sc27-'+key,JSON.stringify(S[key]))}catch(e){}
- if(!ui.admin)return;pend[key]=1;clearTimeout(timers[key]);
- timers[key]=setTimeout(async()=>{setStatus('저장 중…');try{await api('site?key='+key,{method:'PUT',body:{v:clone(S[key])}});setStatus('저장됨')}catch(e){if(e.status!==401)setStatus(e.message||'저장하지 못했습니다',1)}delete pend[key]},now?0:600);
+ if(!ui.admin)return;lastLocal[key]=Date.now();pend[key]=1;clearTimeout(timers[key]);
+ timers[key]=setTimeout(()=>{timers[key]=null;flush(key)},now?0:600);
+}
+/* 같은 항목의 저장은 한 번에 하나씩, 항상 마지막 상태로 보낸다 (빠르게 고칠 때 옛 내용이 나중에 도착해 덮어쓰는 문제 방지) */
+async function flush(key){
+ if(busy[key]){again[key]=1;return}
+ busy[key]=1;
+ try{do{again[key]=0;setStatus('저장 중…');await api('site?key='+key,{method:'PUT',body:{v:clone(S[key])}});}while(again[key]);setStatus('저장됨')}
+ catch(e){if(e.status!==401)setStatus(e.message||'저장하지 못했습니다',1)}
+ busy[key]=0;if(!timers[key])delete pend[key];
 }
 function commit(key){save(key,1);render()}
 
@@ -844,8 +853,8 @@ document.addEventListener('keydown',e=>{const t=e.target;if(t.dataset&&t.dataset
 
 /* ---------- boot ---------- */
 const myRef=()=>{try{return JSON.parse(localStorage.getItem('sc27-myapp')||'null')}catch(e){return null}};
-async function loadSite(){try{const j=await api('site',{quiet:1});online=true;canAdmin=!!j.admin;if(!canAdmin)ui.admin=false;
- for(const k of Object.keys(DEF)){if(pend[k])continue;if(j.data&&j.data[k]!=null){S[k]=merge(DEF[k],j.data[k]);try{localStorage.setItem('sc27-'+k,JSON.stringify(S[k]))}catch(e){}}}
+async function loadSite(){const t0=Date.now();try{const j=await api('site',{quiet:1});online=true;canAdmin=!!j.admin;if(!canAdmin)ui.admin=false;
+ for(const k of Object.keys(DEF)){if(pend[k]||(lastLocal[k]||0)>=t0)continue;if(j.data&&j.data[k]!=null){S[k]=merge(DEF[k],j.data[k]);try{localStorage.setItem('sc27-'+k,JSON.stringify(S[k]))}catch(e){}}}
  if(j.memory&&canAdmin)setStatus('시험 모드: 저장소가 연결되지 않아 서버를 끄면 내용이 사라집니다',1);render()}
  catch(e){online=false;setStatus('서버에 연결하지 못했습니다',1);render()}}
 async function loadApps(){if(!ui.admin)return;try{const j=await api('apps');APPS=j.apps||{};REV=j.rev||{};render()}catch(e){}}
