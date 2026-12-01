@@ -428,6 +428,15 @@ body.compact .ht .hi{margin-top:4px;font-size:18px}
 /* 홈 */
 .hh{font-size:24px;margin-bottom:12px}
 .hsec{margin-bottom:22px}
+.nowband{background:color-mix(in srgb,var(--accent) 9%,var(--surface));border:1.5px solid color-mix(in srgb,var(--accent) 28%,var(--line));border-radius:20px;padding:18px 18px 20px;margin-bottom:34px}
+.nowband .hh{display:flex;align-items:center;gap:10px;color:var(--accent)}
+.nowband .now{background:var(--surface);border-color:color-mix(in srgb,var(--accent) 22%,var(--line))}
+.hh .ndot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}
+.hh .ndot.on{background:#e63946;box-shadow:0 0 0 4px color-mix(in srgb,#e63946 22%,transparent)}
+.hn{font:700 13px var(--fb);background:var(--accent);color:var(--on);border-radius:999px;padding:1px 9px}
+.nowempty{margin:0;color:var(--muted);font-size:15px}
+.hh2{display:flex;align-items:center;gap:12px;color:var(--ink)}
+.hh2::after{content:"";flex:1;height:1.5px;background:var(--line)}
 .nows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
 .now{display:grid;gap:4px;align-content:start;text-align:left;text-decoration:none;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;font:inherit;cursor:pointer}
 a.now:hover,button.now:hover{border-color:var(--accent)}
@@ -1024,7 +1033,7 @@ function home(){const R=S.recruit,P=S.council.pin,cur=TODAY.slice(0,7);
  if(R.resultsOpen)now.push(`<a class="now" href="#recruit"><span class="pill mid">결과 공개</span><b>임원 신청 결과 확인</b><span>학번과 확인 번호로 볼 수 있어요</span></a>`);
  if(/^\d{4}-\d{2}-\d{2}$/.test(P.date||'')){const dd=dnum(P.date)-dnum(TODAY);if(dd>=0)now.push(`<a class="now" href="#council"><span class="pill">${dd?'D-'+dd:'오늘'}</span><b>${esc(P.title||'대위원회')}</b><span>${esc(P.date.replace(/-/g,'. '))}${P.time?' '+esc(P.time):''}${P.place?' · '+esc(P.place):''}</span></a>`)}
  const fd=S.theme.festDate;if(/^\d{4}-\d{2}-\d{2}$/.test(fd||'')){const dd=dnum(fd)-dnum(TODAY);if(dd>=0&&dd<=60)now.push(`<span class="now"><span class="pill">${dd?'D-'+dd:'D-DAY'}</span><b>학교 축제</b><span>${+fd.slice(5,7)}월 ${+fd.slice(8,10)}일</span></span>`)}
- let h=`<section class="hsec"><h2 class="hh">지금 진행 중</h2>${now.length?`<div class="nows">${now.join('')}</div>`:'<p class="callout">지금 진행 중인 일정이 없어요.</p>'}</section>`;
+ let h=`<section class="hsec nowband"><h2 class="hh"><span class="ndot${now.length?' on':''}" aria-hidden="true"></span>지금 진행 중${now.length?` <span class="hn">${now.length}</span>`:''}</h2>${now.length?`<div class="nows">${now.join('')}</div>`:'<p class="nowempty">지금 진행 중인 일정이 없어요. 새 소식이 생기면 여기에 먼저 보여요.</p>'}</section><h2 class="hh hh2">한눈에 보기</h2>`;
  const mk=MONTHS.find(m=>m.k>=cur&&(S.plans[m.k]||[]).length)||MONTHS.find(m=>m.k===cur);
  const it=mk?(S.plans[mk.k]||[]).slice().sort((a,b)=>String(a.d).localeCompare(String(b.d),undefined,{numeric:true})).slice(0,4):[];
  const L=S.leaders.list.filter(p=>p.name.trim());
