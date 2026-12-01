@@ -7,8 +7,8 @@
   - `login.js` 관리자 로그인 (비밀번호는 Vercel 환경변수에만 있음)
   - `site.js` 화면 내용 읽기·저장
   - `apps.js` 임원 신청서 (학생 제출, 관리자 목록·상태·삭제)
-  - `upload.js` 단톡방 QR 이미지
-- 저장 공간: Upstash Redis(글 내용), Vercel Blob(QR 이미지)
+  - `upload.js`, `qr.js` 단톡방 QR 이미지 올리기·보여 주기
+- 저장 공간: Vercel Blob **비공개(private)** 저장소 하나 (글 내용과 QR 이미지 모두)
 
 ## 처음 한 번만 하는 설정
 
@@ -25,10 +25,11 @@
 5. **Deploy**를 누릅니다.
 
 ### 2. 저장 공간 연결 (이걸 해야 내용이 저장됩니다)
-1. 만든 프로젝트 화면 위쪽 **Storage** 탭으로 갑니다.
-2. **Create Database → Upstash → Upstash for Redis**를 골라 무료(Free) 플랜으로 만들고, 이 프로젝트에 **Connect** 합니다.
-3. 다시 **Storage → Create → Blob**을 골라 만들고, 이 프로젝트에 **Connect** 합니다.
-4. **Deployments** 탭에서 가장 최근 배포의 `⋯ → Redeploy`를 누릅니다. (연결한 저장 공간을 읽어 오려면 한 번 다시 배포해야 합니다.)
+1. 프로젝트의 **Storage** 탭 → **Create → Blob**을 고르고, 접근 방식은 **Private**로 만듭니다.
+2. 이 프로젝트에 **Connect** 합니다. (환경변수 `BLOB_READ_WRITE_TOKEN`이 자동으로 생깁니다.)
+3. **Deployments** 탭에서 가장 최근 배포의 `⋯ → Redeploy`를 누릅니다.
+
+> 현재 설정: 프로젝트 `deokpung-council`, 저장소 `deokpung-council-data`(private) 연결 완료.
 
 ### 3. 확인
 - 주소(예: `https://프로젝트이름.vercel.app`)를 열고 오른쪽 위 **관리자 모드 → 5303**으로 들어갑니다.
@@ -49,6 +50,7 @@ npm run dev
 
 ## 알아 두기
 - 임원 신청은 학번 하나당 한 장입니다. 처음 제출한 기기(브라우저)에서만 고칠 수 있고, 다른 기기에서 같은 학번으로 내면 막힙니다. 관리자는 목록에서 삭제·상태 변경을 할 수 있습니다.
+- 신청서·관리자 메모는 비공개 저장소에만 있어 주소를 알아도 밖에서 볼 수 없습니다.
 - 관리자 로그인은 12시간 유지되고, 관리자 바의 **로그아웃**으로 끝낼 수 있습니다. 비밀번호를 10분에 8번 넘게 틀리면 잠시 막힙니다.
 - 축구 선수 명단의 주장 연락처는 관리자에게만 전달됩니다.
 - 비밀번호를 바꾸려면 Vercel **Settings → Environment Variables**에서 `ADMIN_PASSWORD`를 고치고 다시 배포하세요.

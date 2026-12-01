@@ -10,7 +10,6 @@
     "node": ">=20"
   },
   "dependencies": {
-    "@upstash/redis": "^1.41.1",
     "@vercel/blob": "^2.9.0"
   }
 }

@@ -761,7 +761,7 @@ function soccer(){const s=SC(),A=ui.admin;
  return h}
 
 /* ---------- 단톡방 QR ---------- */
-const safeImg=u=>/^(\/_blob\/|https:\/\/|data:image\/(png|jpeg|webp|gif);)/.test(u||'')?u:'';
+const safeImg=u=>/^(\/api\/qr\?p=qr%2F[\w.%-]+$|https:\/\/|data:image\/(png|jpeg|webp|gif);)/.test(u||'')?u:'';
 function qr(){const Q=S.qr.list;
  let h=`<div class="sechead"><h2>단톡방 QR</h2><p>QR을 휴대폰 카메라로 찍거나 ‘바로 참여’를 눌러 단톡방에 들어오세요.</p></div>`;
  if(!Q.length&&!ui.admin)return h+`<div class="callout">아직 올라온 단톡방 QR이 없습니다.</div>`;
@@ -772,7 +772,7 @@ async function qrUpload(i,file){const st=document.querySelector(`[data-qrst="${i
  if(!file||!/^image\//.test(file.type)){say('이미지 파일만 올릴 수 있어요.');return}
  say('올리는 중…');const q=S.qr.list[i];if(!q)return;
  try{
-  const r=await api('upload',{method:'POST',body:{dataUrl:await shrink(file)}});const old=q.aid;q.img=r.url;q.aid=r.local?'':r.url;if(old&&old!==q.aid)api('upload',{method:'DELETE',body:{url:old}}).catch(()=>{});
+  const r=await api('upload',{method:'POST',body:{dataUrl:await shrink(file)}});const old=q.aid;q.img=r.url;q.aid=r.local?'':(r.path||r.url);if(old&&old!==q.aid)api('upload',{method:'DELETE',body:{url:old}}).catch(()=>{});
   commit('qr')
  }catch(e){say(e.message||'올리지 못했습니다. 잠시 뒤 다시 해 주세요.')}}
 function shrink(file){return new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=no;fr.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const k=Math.min(1,600/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/png'))};im.src=fr.result};fr.readAsDataURL(file)})}
