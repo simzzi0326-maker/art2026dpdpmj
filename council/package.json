@@ -1,0 +1,16 @@
+{
+  "name": "deokpung-council-2027",
+  "private": true,
+  "type": "module",
+  "description": "덕풍중학교 2027학년도 학생자치회 운영 웹 앱 (Vercel)",
+  "scripts": {
+    "dev": "node dev-server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@upstash/redis": "^1.41.1",
+    "@vercel/blob": "^2.9.0"
+  }
+}
