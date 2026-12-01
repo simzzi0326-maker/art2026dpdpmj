@@ -1,11 +1,8 @@
-// 공용 도구: 저장소(Upstash Redis), 관리자 쿠키, 요청 제한
+// 공용 도구: 저장소(Vercel Blob 비공개), 관리자 쿠키, 요청 제한
 import crypto from 'node:crypto';
-import { Redis } from '@upstash/redis';
+import { put, get, del, list } from '@vercel/blob';
 
 export const SECTIONS = ['theme', 'leaders', 'recruit', 'officers', 'plans', 'council', 'soccer', 'qr'];
-
-const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
 
 // 저장소 환경변수가 없으면(내 컴퓨터에서 시험할 때) 메모리에 잠시 저장한다.
 function memoryStore() {
@@ -28,22 +25,47 @@ function memoryStore() {
   };
 }
 
-function redisStore() {
-  const r = new Redis({ url, token });
+// Vercel Blob(비공개 저장소)에 JSON 파일로 저장한다. 글 하나가 파일 하나.
+function blobStore() {
+  const mem = memoryStore(); // 요청 제한 카운터는 서버 인스턴스 메모리에만 둔다(가벼운 보호용)
+  const file = (k) => `db/${k.replace(/[^a-zA-Z0-9_-]/g, '_')}.json`;
+  const hfile = (k, f) => `db/h/${k}/${encodeURIComponent(String(f)).replace(/%/g, '~')}.json`;
+  async function read(p) {
+    try {
+      const r = await get(p, { access: 'private', useCache: false });
+      if (!r || !r.stream) return null;
+      return JSON.parse(await new Response(r.stream).text());
+    } catch (e) {
+      if (e && (e.name === 'BlobNotFoundError' || /not.?found/i.test(String(e.message)))) return null;
+      throw e;
+    }
+  }
+  const write = (p, v) => put(p, JSON.stringify(v), { access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json', cacheControlMaxAge: 60 });
+  async function listAll(prefix) {
+    const out = []; let cursor;
+    do { const r = await list({ prefix, cursor, limit: 1000 }); out.push(...r.blobs); cursor = r.hasMore ? r.cursor : undefined; } while (cursor);
+    return out;
+  }
   return {
     memory: false,
-    get: (k) => r.get(k),
-    set: (k, v) => r.set(k, v),
-    mget: (keys) => r.mget(...keys),
-    hgetall: async (k) => (await r.hgetall(k)) || {},
-    hget: (k, f) => r.hget(k, f),
-    hset: (k, f, v) => r.hset(k, { [f]: v }),
-    hdel: (k, f) => r.hdel(k, f),
-    async incr(k, ttl) { const n = await r.incr(k); if (n === 1) await r.expire(k, ttl); return n; },
+    get: (k) => read(file(k)),
+    set: (k, v) => write(file(k), v),
+    mget: (keys) => Promise.all(keys.map((k) => read(file(k)))),
+    async hgetall(k) {
+      const blobs = await listAll(`db/h/${k}/`);
+      const vals = await Promise.all(blobs.map((b) => read(b.pathname)));
+      const out = {};
+      blobs.forEach((b, i) => { if (vals[i] != null) out[decodeURIComponent(b.pathname.slice(`db/h/${k}/`.length, -5).replace(/~/g, '%'))] = vals[i]; });
+      return out;
+    },
+    hget: (k, f) => read(hfile(k, f)),
+    hset: (k, f, v) => write(hfile(k, f), v),
+    async hdel(k, f) { try { await del(hfile(k, f)); } catch { /* 없음 */ } },
+    incr: (k, ttl) => mem.incr(k, ttl),
   };
 }
 
-export const store = url && token ? redisStore() : memoryStore();
+export const store = process.env.BLOB_READ_WRITE_TOKEN ? blobStore() : memoryStore();
 
 const SECRET = process.env.SESSION_SECRET || process.env.ADMIN_PASSWORD || 'local-dev-secret';
 const COOKIE = 'sc27adm';
