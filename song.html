@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>덕풍중학교 미술 시간 신청곡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+/* 실시간 퀴즈(live.html)와 같은 색과 글꼴. 학생 화면은 휴대폰 한 손 크기, 선생님 화면은 프로젝터용으로 넓게. */
+:root{
+  --bg:#e8edf1; --surface:#f7f9fa; --ink:#1a2230; --muted:#566273; --line:#cbd5de;
+  --accent:#f2b705; --accent-ink:#1a2230;
+  --board:#2d5a4e; --board-edge:#7a5a36; --chalk:#f4f1e6; --chalk-dim:#bfd0c8;
+  --ok:#1d7a45; --ok-bg:#d9efe2; --bad:#b3362c; --bad-bg:#f6dedb;
+  --yt:#c4302b;
+  --hover:#eef2f5;
+  --display:'Do Hyeon','Noto Sans KR',system-ui,sans-serif;
+  --body:'Noto Sans KR',system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#10151c; --surface:#19212b; --ink:#e8edf2; --muted:#9ba8b8; --line:#2d3a49;
+    --board:#234438; --board-edge:#5a4228; --chalk:#f1eee3; --chalk-dim:#a9bdb4;
+    --ok:#56c987; --ok-bg:#1c3a2a; --bad:#f08a80; --bad-bg:#3d2220;
+    --yt:#ff6b63;
+    --hover:#212b37;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:var(--body); font-size:16px; line-height:1.6;
+  padding-top:max(20px,env(safe-area-inset-top,0px));
+  padding-bottom:max(40px,env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+[hidden]{display:none!important}
+.wrap{max-width:640px;margin:0 auto;display:grid;gap:18px}
+body.host .wrap{max-width:1100px}
+#view{display:grid;gap:16px;min-width:0}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;letter-spacing:.01em}
+h1{font-size:clamp(28px,5.5vw,40px);line-height:1.15}
+h2{font-size:24px}
+p{margin:0}
+.lead{color:var(--muted)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.tag{font-size:14px;color:var(--muted)}
+.linkbtn{background:none;border:none;padding:4px 0;color:var(--muted);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:14px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px}
+@media (max-width:420px){.row2{grid-template-columns:1fr}}
+label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+label b{color:var(--bad);font-weight:500}
+input{
+  width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);
+  padding:10px 12px;font-size:18px;color:var(--ink);
+}
+input[aria-invalid="true"]{border-color:var(--bad)}
+.hint{font-size:13px;color:var(--muted)}
+.ferr{font-size:13px;color:var(--bad);min-height:0}
+.err{color:var(--bad);font-size:14px}
+.okmsg{background:var(--ok-bg);color:var(--ok);border-radius:10px;padding:12px 14px;display:grid;gap:4px}
+.okmsg b{font-size:17px}
+fieldset{border:none;margin:0;padding:0;display:grid;gap:12px;min-width:0}
+legend{font-family:var(--display);font-size:20px;padding:0;margin-bottom:6px}
+
+.btn{
+  border:none;border-radius:10px;padding:12px 20px;font-weight:700;font-size:17px;
+  background:var(--accent);color:var(--accent-ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn:hover{filter:brightness(1.05)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);font-weight:500}
+.btn.yt{background:var(--yt);color:#fff}
+.btn.sm{padding:7px 12px;font-size:14px;border-radius:8px}
+.btn.big{font-size:22px;padding:16px 28px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.yticon{width:1.2em;height:1.2em;flex:none}
+
+/* 칠판: 지금 틀 곡 */
+.board{
+  background:var(--board);color:var(--chalk);
+  border:10px solid var(--board-edge);border-radius:6px;
+  padding:22px 22px 26px;position:relative;margin-bottom:8px;
+  box-shadow:inset 0 0 40px rgba(0,0,0,.25);display:grid;gap:12px;
+}
+.board::after{content:"";position:absolute;left:12%;right:12%;bottom:-16px;height:6px;background:var(--board-edge);border-radius:0 0 4px 4px}
+.board .kicker{font-size:14px;color:var(--chalk-dim)}
+.board .song{font-family:var(--display);font-size:clamp(30px,5vw,56px);line-height:1.15;overflow-wrap:anywhere}
+.board .artist{font-size:clamp(18px,2.6vw,26px);color:var(--chalk-dim)}
+.board .by{font-size:16px;color:var(--chalk-dim)}
+.board .by b{color:var(--chalk)}
+.board .btn.ghost{border-color:var(--chalk-dim);color:var(--chalk)}
+.host-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.host-grid{grid-template-columns:1fr}}
+.qr{background:#fff;padding:10px;border-radius:8px;width:max-content;max-width:100%}
+.qr img,.qr canvas{display:block;max-width:100%}
+.url{font-size:14px;color:var(--muted);word-break:break-all}
+
+/* 목록 */
+.listhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.count{color:var(--muted);font-size:14px}
+.q{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.q li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.q .n{font-family:var(--display);font-size:20px;color:var(--muted);text-align:center}
+.q .t{min-width:0}
+.q .t b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q .t > span{display:block;font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q li.played{opacity:.6}
+.q li.played .n{font-size:15px}
+.q li.mine{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.q .ops{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.empty{color:var(--muted);text-align:center;padding:20px 10px}
+.net{font-size:13px;color:var(--muted)}
+.net.off{color:var(--bad)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+.stuno{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <h1>미술 시간 신청곡</h1>
+    <span class="tag" id="who"></span>
+  </div>
+  <main id="view"></main>
+</div>
+
+<script>
+/* ===== 설정: live.html 과 같은 Supabase 프로젝트 ===== */
+var CONFIG = { SUPABASE_URL: 'https://grwkfzhxwlmycddgzrem.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_-QJU6BsxS7id-OIBwiPlcQ__6ZtK2rb' };
+var POLL_MS = 5000;
+
+var configured = CONFIG.SUPABASE_URL.indexOf('YOUR-') === -1 && CONFIG.SUPABASE_ANON_KEY.indexOf('YOUR-') === -1;
+var sb = (configured && window.supabase) ? window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY) : null;
+var view = document.getElementById('view');
+var who = document.getElementById('who');
+
+var YT_SVG = '<svg class="yticon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9L15.5 12z"/></svg>';
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function clean(s){ return String(s||'').replace(/\s+/g,' ').trim(); }
+function ytUrl(artist, title){ return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(clean(artist) + ' ' + clean(title)); }
+function ytLink(artist, title, cls, label){
+  return '<a class="btn yt '+(cls||'')+'" href="'+esc(ytUrl(artist,title))+'" target="_blank" rel="noopener">'+YT_SVG+esc(label||'유튜브')+'</a>';
+}
+function errText(e){
+  var m = (e && (e.message || e.error_description)) || String(e || '');
+  if (/Failed to fetch|NetworkError|network/i.test(m)) return '인터넷 연결을 확인해 주세요.';
+  if (/Could not find the function|does not exist|PGRST202/i.test(m)) return '신청곡 기능이 아직 준비되지 않았어요. 선생님께 알려 주세요. (supabase/song-requests.sql 실행 필요)';
+  return m;
+}
+async function rpc(name, args){
+  var res = await sb.rpc(name, args || {});
+  if (res.error) throw res.error;
+  return res.data;
+}
+function timeLabel(iso){
+  var d = new Date(iso); if (isNaN(d)) return '';
+  return d.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'});
+}
+
+/* 내 신청 기억(같은 기기에서 내 곡 표시용) */
+var MINE_KEY = 'songMine';
+function myIds(){ try { return JSON.parse(localStorage.getItem(MINE_KEY)||'[]'); } catch(e){ return []; } }
+function addMine(id){ var a = myIds(); a.push(id); try { localStorage.setItem(MINE_KEY, JSON.stringify(a.slice(-20))); } catch(e){} }
+var ME_KEY = 'songMe';
+function loadMe(){ try { return JSON.parse(localStorage.getItem(ME_KEY)||'{}'); } catch(e){ return {}; } }
+function saveMe(no,name){ try { localStorage.setItem(ME_KEY, JSON.stringify({no:no,name:name})); } catch(e){} }
+
+var pollTimer = null;
+function stopPoll(){ if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
+
+/* ===== 연결 안 됨 ===== */
+function renderNotConfigured(){
+  view.innerHTML = '<div class="panel"><h2>연결이 필요해요</h2>'
+    + '<p>이 페이지는 Supabase에 연결해야 동작해요.</p>'
+    + (!window.supabase ? '<p class="err">Supabase 라이브러리를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>' : '')
+    + '</div>';
+}
+
+/* ===== 학생 화면 ===== */
+var S = { last:null, queue:[], net:true };
+
+function renderStudent(){
+  document.body.classList.remove('host');
+  who.innerHTML = '<button class="linkbtn" id="toHost" type="button">선생님 화면</button>';
+  document.getElementById('toHost').onclick = function(){ stopPoll(); renderHostLogin(); };
+  var me = loadMe();
+  view.innerHTML =
+    '<p class="lead">듣고 싶은 노래의 <b>가수</b>와 <b>제목</b>을 정확하게 적어 주세요. 선생님이 수업 중에 유튜브로 틀어 줘요.</p>'
+  + '<form class="panel" id="f" novalidate>'
+  +   '<fieldset><legend>신청자</legend>'
+  +     '<div class="row2">'
+  +       '<label for="no"><span>학번 <b>(필수)</b></span><input id="no" name="no" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="예: 20315" value="'+esc(me.no||'')+'" required aria-describedby="noErr"><span class="ferr" id="noErr"></span></label>'
+  +       '<label for="name"><span>이름 <b>(필수)</b></span><input id="name" name="name" autocomplete="off" maxlength="10" placeholder="예: 홍길동" value="'+esc(me.name||'')+'" required aria-describedby="nameErr"><span class="ferr" id="nameErr"></span></label>'
+  +     '</div>'
+  +   '</fieldset>'
+  +   '<fieldset><legend>신청곡</legend>'
+  +     '<label for="artist"><span>가수 <b>(필수)</b></span><input id="artist" name="artist" autocomplete="off" maxlength="60" placeholder="예: 아이유" required aria-describedby="artistErr"><span class="ferr" id="artistErr"></span></label>'
+  +     '<label for="title"><span>노래 제목 <b>(필수)</b></span><input id="title" name="title" autocomplete="off" maxlength="80" placeholder="예: 좋은 날" required aria-describedby="titleErr"><span class="ferr" id="titleErr"></span></label>'
+  +     '<p class="hint">맞게 적었는지 헷갈리면 「유튜브에서 확인」을 눌러 노래가 바로 나오는지 먼저 봐 주세요.</p>'
+  +   '</fieldset>'
+  +   '<p class="err" id="formErr" role="alert" hidden></p>'
+  +   '<div class="actions">'
+  +     '<button class="btn ghost" type="button" id="check">'+YT_SVG+'유튜브에서 확인</button>'
+  +     '<button class="btn" type="submit" id="send">신청하기</button>'
+  +   '</div>'
+  + '</form>'
+  + '<div id="done" aria-live="polite"></div>'
+  + '<section class="panel" aria-labelledby="qh"><div class="listhead"><h2 id="qh">신청 목록</h2><span class="net" id="net"></span></div><div id="queue"><p class="empty">불러오는 중…</p></div></section>';
+
+  var f = document.getElementById('f');
+  function fieldErr(id, msg){
+    var el = document.getElementById(id), m = document.getElementById(id+'Err');
+    el.setAttribute('aria-invalid', msg ? 'true' : 'false'); m.textContent = msg || '';
+    return !msg;
+  }
+  function validate(){
+    var no = clean(f.no.value), name = clean(f.name.value), artist = clean(f.artist.value), title = clean(f.title.value);
+    var ok = true, first = null;
+    function chk(id, msg){ if (!fieldErr(id, msg)) { ok = false; if (!first) first = id; } }
+    chk('no', !no ? '학번을 꼭 적어 주세요.' : (!/^[0-9]{4,6}$/.test(no) ? '학번은 숫자 4~6자리예요. (예: 20315)' : ''));
+    chk('name', !name ? '이름을 꼭 적어 주세요.' : (name.length < 2 ? '이름을 끝까지 적어 주세요.' : ''));
+    chk('artist', !artist ? '가수 이름을 적어 주세요.' : '');
+    chk('title', !title ? '노래 제목을 적어 주세요.' : '');
+    if (first) document.getElementById(first).focus();
+    return ok ? {no:no,name:name,artist:artist,title:title} : null;
+  }
+  ['no','name','artist','title'].forEach(function(id){
+    document.getElementById(id).addEventListener('input', function(){ if (this.getAttribute('aria-invalid')==='true') fieldErr(id,''); });
+  });
+  f.no.addEventListener('input', function(){ this.value = this.value.replace(/[^0-9]/g,''); });
+
+  document.getElementById('check').onclick = function(){
+    var artist = clean(f.artist.value), title = clean(f.title.value), ok = true;
+    if (!fieldErr('artist', artist ? '' : '가수 이름을 먼저 적어 주세요.')) ok = false;
+    if (!fieldErr('title', title ? '' : '노래 제목을 먼저 적어 주세요.')) ok = false;
+    if (ok) window.open(ytUrl(artist, title), '_blank', 'noopener');
+  };
+
+  f.onsubmit = async function(ev){
+    ev.preventDefault();
+    var fe = document.getElementById('formErr'); fe.hidden = true;
+    var v = validate(); if (!v) return;
+    var btn = document.getElementById('send'); btn.disabled = true; btn.textContent = '보내는 중…';
+    try {
+      var id = await rpc('song_add', { p_no:v.no, p_name:v.name, p_artist:v.artist, p_title:v.title });
+      addMine(id); saveMe(v.no, v.name);
+      S.last = v;
+      f.artist.value = ''; f.title.value = '';
+      document.getElementById('done').innerHTML =
+        '<div class="okmsg" role="status"><b>신청했어요!</b><span>'+esc(v.artist)+' – '+esc(v.title)+'</span>'
+        + '<div class="actions" style="justify-content:flex-start">'+ytLink(v.artist, v.title, 'sm', '유튜브에서 듣기')+'</div></div>';
+      loadQueue();
+    } catch(e) {
+      fe.textContent = errText(e); fe.hidden = false;
+    } finally {
+      btn.disabled = false; btn.textContent = '신청하기';
+    }
+  };
+
+  loadQueue();
+  stopPoll(); pollTimer = setInterval(loadQueue, POLL_MS);
+}
+
+async function loadQueue(){
+  var box = document.getElementById('queue'), net = document.getElementById('net');
+  if (!box) return;
+  try {
+    S.queue = await rpc('song_queue') || [];
+    if (net) { net.textContent = ''; net.className = 'net'; }
+  } catch(e) {
+    if (net) { net.textContent = errText(e); net.className = 'net off'; }
+    if (!S.queue.length) box.innerHTML = '<p class="empty">목록을 불러오지 못했어요.</p>';
+    return;
+  }
+  var mine = myIds(), waitN = 0;
+  var items = S.queue.map(function(r){
+    var played = r.status === 'played';
+    if (!played) waitN++;
+    return '<li class="'+(played?'played':'')+(mine.indexOf(r.id)>-1?' mine':'')+'">'
+      + '<span class="n">'+(played ? '재생함' : waitN)+'</span>'
+      + '<span class="t"><b>'+esc(r.title)+'</b><span>'+esc(r.artist)+' · '+esc(r.student_name)+(mine.indexOf(r.id)>-1?' (내 신청)':'')+'</span></span>'
+      + '<span>'+ytLink(r.artist, r.title, 'sm', '듣기')+'</span>'
+      + '</li>';
+  });
+  box.innerHTML = items.length
+    ? '<p class="count">기다리는 곡 '+waitN+'곡</p><ol class="q">'+items.join('')+'</ol>'
+    : '<p class="empty">아직 신청곡이 없어요. 첫 번째로 신청해 보세요!</p>';
+}
+
+/* ===== 선생님 화면 ===== */
+var H = { pin:null, list:[] };
+
+function renderHostLogin(){
+  document.body.classList.remove('host');
+  who.innerHTML = '<button class="linkbtn" id="toStu" type="button">학생 화면</button>';
+  document.getElementById('toStu').onclick = function(){ renderStudent(); };
+  view.innerHTML = '<form class="panel" id="hf" style="max-width:420px">'
+    + '<h2>선생님 화면</h2><p class="lead">실시간 퀴즈와 같은 선생님 PIN을 넣어 주세요.</p>'
+    + '<label for="hPin">선생님 PIN<input id="hPin" type="password" inputmode="numeric" autocomplete="off" required></label>'
+    + '<p class="err" id="hErr" role="alert"></p>'
+    + '<div class="actions"><button class="btn" type="submit">들어가기</button></div></form>';
+  var pinEl = document.getElementById('hPin'); pinEl.focus();
+  document.getElementById('hf').onsubmit = async function(ev){
+    ev.preventDefault();
+    var pin = pinEl.value.trim(), err = document.getElementById('hErr');
+    if (!pin) { err.textContent = '선생님 PIN을 넣어 주세요.'; return; }
+    try {
+      var ok = await rpc('song_teacher_ok', { p_pin:pin });
+      if (!ok) { err.textContent = '선생님 PIN이 맞지 않아요.'; return; }
+      H.pin = pin; try { sessionStorage.setItem('songPin', pin); } catch(e){}
+      renderHost();
+    } catch(e) { err.textContent = errText(e); }
+  };
+}
+
+function studentUrl(){ return location.href.split('#')[0].split('?')[0]; }
+
+function renderHost(){
+  document.body.classList.add('host');
+  who.innerHTML = '선생님 화면 · <button class="linkbtn" id="out" type="button">나가기</button>';
+  document.getElementById('out').onclick = function(){ stopPoll(); H.pin = null; try { sessionStorage.removeItem('songPin'); } catch(e){} renderStudent(); };
+  view.innerHTML = '<div class="host-grid">'
+    + '<div style="display:grid;gap:16px;min-width:0"><div id="now"></div>'
+    +   '<section class="panel" aria-labelledby="lh"><div class="listhead"><h2 id="lh">전체 신청 목록</h2><span class="net" id="net"></span></div><div id="hlist"><p class="empty">불러오는 중…</p></div></section></div>'
+    + '<aside class="panel"><h2>학생 신청 주소</h2><div class="qr" id="qr"></div><p class="url">'+esc(studentUrl())+'</p>'
+    +   '<p class="small hint">학번은 선생님 화면에서만 보여요. 학생 화면에는 이름과 곡만 보여요.</p>'
+    +   '<div class="actions" style="justify-content:flex-start"><button class="btn ghost sm" id="clear" type="button">재생한 곡 모두 지우기</button></div></aside>'
+    + '</div>';
+  if (window.QRCode) { try { new QRCode(document.getElementById('qr'), { text: studentUrl(), width: 200, height: 200 }); } catch(e){} }
+  document.getElementById('clear').onclick = async function(){
+    if (!confirm('재생한 곡을 목록에서 모두 지울까요?')) return;
+    try { await rpc('song_clear_played', { p_pin:H.pin }); loadHost(); } catch(e){ alert(errText(e)); }
+  };
+  loadHost();
+  stopPoll(); pollTimer = setInterval(loadHost, POLL_MS);
+}
+
+async function onHostClick(ev){
+  if (!H.pin) return;
+  var b = ev.target.closest('button[data-act]'); if (!b) return;
+  var id = Number(b.getAttribute('data-id')), act = b.getAttribute('data-act');
+  var r = H.list.filter(function(x){ return x.id === id; })[0];
+  try {
+    if (act === 'played') await rpc('song_set_status', { p_pin:H.pin, p_id:id, p_status:'played' });
+    else if (act === 'undo') await rpc('song_set_status', { p_pin:H.pin, p_id:id, p_status:'wait' });
+    else if (act === 'del') {
+      if (!confirm((r ? '「'+r.title+'」 신청을 ' : '이 신청을 ') + '지울까요?')) return;
+      await rpc('song_delete', { p_pin:H.pin, p_id:id });
+    }
+    loadHost();
+  } catch(e) { alert(errText(e)); }
+}
+
+async function loadHost(){
+  var box = document.getElementById('hlist'), net = document.getElementById('net'), now = document.getElementById('now');
+  if (!box) return;
+  try {
+    H.list = await rpc('song_teacher_list', { p_pin:H.pin }) || [];
+    net.textContent = '5초마다 새로 고침'; net.className = 'net';
+  } catch(e) {
+    net.textContent = errText(e); net.className = 'net off';
+    return;
+  }
+  var wait = H.list.filter(function(r){ return r.status === 'wait'; });
+  var played = H.list.filter(function(r){ return r.status === 'played'; });
+  var top = wait[0];
+  now.innerHTML = top
+    ? '<section class="board" aria-label="다음 곡"><span class="kicker">다음 곡 · 기다리는 곡 '+wait.length+'곡</span>'
+      + '<div><div class="song">'+esc(top.title)+'</div><div class="artist">'+esc(top.artist)+'</div></div>'
+      + '<p class="by">신청: <b class="stuno">'+esc(top.student_no)+'</b> <b>'+esc(top.student_name)+'</b> · '+esc(timeLabel(top.created_at))+'</p>'
+      + '<div class="actions" style="justify-content:flex-start">'+ytLink(top.artist, top.title, 'big', '유튜브에서 재생')
+      + '<button class="btn ghost" type="button" data-act="played" data-id="'+top.id+'">재생함 → 다음 곡</button></div></section>'
+    : '<section class="board"><span class="kicker">다음 곡</span><div class="song">신청곡을 기다리는 중</div><p class="by">학생들이 QR 코드로 들어와 신청하면 여기에 떠요.</p></section>';
+
+  function row(r, i){
+    var p = r.status === 'played';
+    return '<li class="'+(p?'played':'')+'"><span class="n">'+(p?'재생함':(i+1))+'</span>'
+      + '<span class="t"><b>'+esc(r.title)+'</b><span>'+esc(r.artist)+' · <span class="stuno">'+esc(r.student_no)+'</span> '+esc(r.student_name)+' · '+esc(timeLabel(r.created_at))+'</span></span>'
+      + '<span class="ops">'+ytLink(r.artist, r.title, 'sm', '재생')
+      + (p ? '<button class="btn ghost sm" type="button" data-act="undo" data-id="'+r.id+'">다시 대기</button>'
+           : '<button class="btn ghost sm" type="button" data-act="played" data-id="'+r.id+'">재생함</button>')
+      + '<button class="btn ghost sm" type="button" data-act="del" data-id="'+r.id+'" aria-label="'+esc(r.title)+' 지우기">지우기</button></span></li>';
+  }
+  box.innerHTML = H.list.length
+    ? '<ol class="q">'+wait.map(row).join('')+played.map(row).join('')+'</ol>'
+    : '<p class="empty">아직 신청곡이 없어요.</p>';
+}
+
+/* ===== 시작 ===== */
+view.addEventListener('click', onHostClick);
+if (!sb) renderNotConfigured();
+else {
+  var saved = null; try { saved = sessionStorage.getItem('songPin'); } catch(e){}
+  if (saved) { H.pin = saved; renderHost(); }
+  else if (/[?&]teacher\b/.test(location.search)) renderHostLogin();
+  else renderStudent();
+}
+</script>
+</body>
+</html>
